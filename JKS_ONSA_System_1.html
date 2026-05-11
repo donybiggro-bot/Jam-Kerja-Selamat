@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Jumlah Jam Kerja Selamat — ONSA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:12px;background:#f4f4f4;color:#111}
+.app-header{background:#1a3a5c;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.app-header h1{font-size:16px;font-weight:700;letter-spacing:.5px}
+.app-header p{font-size:11px;opacity:.8;margin-top:2px}
+.logo{width:36px;height:36px;background:#e87722;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;flex-shrink:0}
+.nav{display:flex;background:#fff;border-bottom:2px solid #1a3a5c;padding:0 12px}
+.nav-btn{padding:10px 18px;font-size:12px;font-weight:700;border:none;background:none;cursor:pointer;color:#555;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s}
+.nav-btn.active{color:#1a3a5c;border-bottom-color:#e87722}
+.nav-btn:hover:not(.active){color:#1a3a5c}
+.page{display:none;padding:16px}
+.page.active{display:block}
+
+/* Form input page */
+.section-header{background:#1a3a5c;color:#fff;padding:6px 12px;font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:3px}
+.form-group label{font-size:11px;font-weight:700;color:#555}
+.form-group input,.form-group select{padding:5px 8px;border:1px solid #ccc;font-size:12px;border-radius:3px;background:#fff}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#1a3a5c}
+.panel{background:#fff;border:1px solid #ccc;border-radius:4px;margin-bottom:12px;overflow:hidden}
+.panel-body{padding:12px}
+.mitra-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.vendor-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.num-input{padding:4px;border:1px solid #ccc;font-size:12px;text-align:center;width:100%;border-radius:2px}
+.num-input:focus{outline:none;border-color:#1a3a5c}
+.sub-label{font-size:10px;color:#888;text-align:center;margin-bottom:3px;font-weight:700}
+.row-days{overflow-x:auto}
+
+/* Table style for 31-day input */
+.day-table{width:100%;border-collapse:collapse;font-size:11px}
+.day-table th{background:#1a3a5c;color:#fff;padding:5px 4px;text-align:center;white-space:nowrap;font-size:10px;border:1px solid #0d2a45}
+.day-table td{padding:3px 4px;border:1px solid #ddd;text-align:center;vertical-align:middle}
+.day-table tr:nth-child(even) td{background:#f9f9f9}
+.day-table tr:hover td{background:#e8f0f8}
+.day-table td.total-col{background:#e8f0f8;font-weight:700}
+.day-table td.day-num{background:#1a3a5c;color:#fff;font-weight:700}
+.day-table .total-row td{background:#1a3a5c;color:#fff;font-weight:700}
+.day-table .lembur-row td{background:#fff3e0;font-weight:700}
+.day-table .jks-row td{background:#e8f5e9;font-weight:700}
+.inline-num{width:36px;padding:2px;border:1px solid #ccc;font-size:11px;text-align:center;border-radius:2px}
+.inline-num:focus{outline:none;border-color:#1a3a5c}
+
+.btn{padding:7px 16px;font-size:12px;font-weight:700;border:none;border-radius:3px;cursor:pointer;transition:.15s}
+.btn-primary{background:#1a3a5c;color:#fff}
+.btn-primary:hover{background:#0d2a45}
+.btn-success{background:#2e7d32;color:#fff}
+.btn-success:hover{background:#1b5e20}
+.btn-warning{background:#e87722;color:#fff}
+.btn-warning:hover{background:#bf5e16}
+.btn-danger{background:#c62828;color:#fff;padding:4px 8px;font-size:11px}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.info-bar{background:#e3f2fd;border:1px solid #90caf9;padding:6px 12px;border-radius:3px;font-size:11px;color:#0d47a1;margin-bottom:10px}
+.success-bar{background:#e8f5e9;border:1px solid #a5d6a7;padding:6px 12px;border-radius:3px;font-size:11px;color:#1b5e20;margin-bottom:10px;display:none}
+
+/* Rekap page */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#fff;padding:12px;border:1px solid #ccc;border-radius:4px;margin-bottom:12px}
+.filter-bar .form-group{flex:1;min-width:140px}
+.rekap-table{width:100%;border-collapse:collapse;font-size:11px;background:#fff}
+.rekap-table th{background:#1a3a5c;color:#fff;padding:6px 8px;text-align:center;border:1px solid #0d2a45;white-space:nowrap}
+.rekap-table td{padding:5px 8px;border:1px solid #ddd;text-align:center}
+.rekap-table tr:nth-child(even) td{background:#f5f5f5}
+.rekap-table tr:hover td{background:#e8f0f8}
+.rekap-table .subtotal-row td{background:#c8e6c9;font-weight:700}
+.rekap-table .grand-row td{background:#1a3a5c;color:#fff;font-weight:700}
+.wrap-table{overflow-x:auto;border:1px solid #ccc;border-radius:4px}
+
+/* Dashboard */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #ccc;border-radius:4px;padding:12px;text-align:center}
+.kpi-val{font-size:26px;font-weight:700;color:#1a3a5c}
+.kpi-lbl{font-size:10px;color:#666;margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.kpi.green .kpi-val{color:#2e7d32}
+.kpi.amber .kpi-val{color:#e87722}
+.kpi.red .kpi-val{color:#c62828}
+
+.dist-bar-wrap{background:#fff;border:1px solid #ccc;border-radius:4px;padding:12px;margin-bottom:12px}
+.dist-bar-wrap h3{font-size:12px;font-weight:700;color:#1a3a5c;margin-bottom:10px;border-bottom:2px solid #e87722;padding-bottom:4px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bar-label{width:170px;font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.bar-track{flex:1;background:#eee;border-radius:2px;height:14px;overflow:hidden}
+.bar-fill{height:100%;background:#1a3a5c;border-radius:2px;transition:.4s}
+.bar-val{width:60px;font-size:11px;font-weight:700;color:#1a3a5c}
+
+.month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.month-card{background:#fff;border:1px solid #ccc;border-radius:4px;padding:8px 12px}
+.month-card h4{font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.month-card .val{font-size:18px;font-weight:700;color:#1a3a5c}
+.month-card .sub{font-size:10px;color:#888;margin-top:2px}
+
+/* Print */
+@media print{
+  .nav,.btn-row,.filter-bar{display:none!important}
+  .page{display:block!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo">JKS</div>
+  <div>
+    <h1>Jumlah Jam Kerja Selamat (JKS)</h1>
+    <p>Operation North Sumatera Area (ONSA) — Sistem Pelaporan</p>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('input')">📝 Input Data</button>
+  <button class="nav-btn" onclick="showPage('rekap')">📋 Rekap Bulanan</button>
+  <button class="nav-btn" onclick="showPage('dashboard')">📊 Dashboard</button>
+</div>
+
+<!-- ========== INPUT PAGE ========== -->
+<div id="page-input" class="page active">
+  <div id="success-bar" class="success-bar">✅ Data berhasil disimpan!</div>
+
+  <div class="panel">
+    <div class="section-header">Identitas Laporan</div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Distrik / Lokasi Kerja</label>
+          <select id="sel-distrik">
+            <option value="Distrik Aceh">Distrik Aceh</option>
+            <option value="Distrik Pangkalan Brandan">Distrik Pangkalan Brandan</option>
+            <option value="Distrik Medan">Distrik Medan</option>
+            <option value="Kantor Area ONSA">Kantor Area ONSA</option>
+            <option value="Distrik Langsa">Distrik Langsa</option>
+            <option value="Distrik Lhokseumawe">Distrik Lhokseumawe</option>
+            <option value="Distrik Rantau">Distrik Rantau</option>
+            <option value="Distrik Kuala Simpang">Distrik Kuala Simpang</option>
+            <option value="Distrik Stabat">Distrik Stabat</option>
+            <option value="Distrik Sei Lepan">Distrik Sei Lepan</option>
+            <option value="Distrik Besitang">Distrik Besitang</option>
+            <option value="Distrik Binjai">Distrik Binjai</option>
+            <option value="Distrik Perbaungan">Distrik Perbaungan</option>
+            <option value="Distrik Tebing Tinggi">Distrik Tebing Tinggi</option>
+            <option value="Distrik Perdagangan">Distrik Perdagangan</option>
+            <option value="Distrik Kisaran">Distrik Kisaran</option>
+            <option value="Distrik Tanjung Balai">Distrik Tanjung Balai</option>
+            <option value="Distrik Rantauprapat">Distrik Rantauprapat</option>
+            <option value="Distrik Kota Pinang">Distrik Kota Pinang</option>
+            <option value="Distrik Aek Kanopan">Distrik Aek Kanopan</option>
+            <option value="Distrik Pandan">Distrik Pandan</option>
+            <option value="Distrik Sibolga">Distrik Sibolga</option>
+            <option value="Distrik Padangsidempuan">Distrik Padangsidempuan</option>
+            <option value="Distrik Gunung Tua">Distrik Gunung Tua</option>
+            <option value="Distrik Dolok Sanggul">Distrik Dolok Sanggul</option>
+            <option value="Distrik Balige">Distrik Balige</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tahun</label>
+          <select id="sel-tahun">
+            <option>2024</option>
+            <option>2025</option>
+            <option selected>2026</option>
+            <option>2027</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Periode (Bulan)</label>
+          <select id="sel-bulan">
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5" selected>Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jam Kerja / Hari (std)</label>
+          <input type="number" id="inp-jamhari" value="8" min="1" max="24"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-header">
+      <span>Tabel Harian — Jumlah Orang per Kategori</span>
+      <button class="btn btn-warning btn-sm" onclick="fillSample()">Isi Contoh Data</button>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="row-days">
+        <table class="day-table" id="day-table">
+          <thead>
+            <tr>
+              <th rowspan="3">Tgl</th>
+              <th colspan="9" style="background:#1565C0">PEKERJA - MITRA</th>
+              <th colspan="8" style="background:#4a235a">Kontraktor (Vendor)</th>
+              <th rowspan="3" style="background:#b71c1c">Grand Total</th>
+            </tr>
+            <tr>
+              <th style="background:#1976D2">Pekerja</th>
+              <th colspan="7" style="background:#1976D2">Mitra</th>
+              <th style="background:#1976D2">Total P-M</th>
+              <th colspan="7" style="background:#6a1b9a">Vendor</th>
+              <th style="background:#6a1b9a">Total Kont.</th>
+            </tr>
+            <tr>
+              <th style="background:#1e88e5">Pkj</th>
+              <th style="background:#1e88e5">Pipeline</th>
+              <th style="background:#1e88e5">Ops</th>
+              <th style="background:#1e88e5">PML</th>
+              <th style="background:#1e88e5">HSE</th>
+              <th style="background:#1e88e5">Security</th>
+              <th style="background:#1e88e5">CS</th>
+              <th style="background:#1e88e5">Driver</th>
+              <th style="background:#1e88e5">∑</th>
+              <th style="background:#7b1fa2">V1</th>
+              <th style="background:#7b1fa2">V2</th>
+              <th style="background:#7b1fa2">V3</th>
+              <th style="background:#7b1fa2">V4</th>
+              <th style="background:#7b1fa2">V5</th>
+              <th style="background:#7b1fa2">V6</th>
+              <th style="background:#7b1fa2">V7</th>
+              <th style="background:#7b1fa2">∑</th>
+            </tr>
+          </thead>
+          <tbody id="day-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-header">Lembur & Summary JKS</div>
+    <div class="panel-body">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="form-group">
+          <label>Jumlah Jam Kerja Lembur (total jam bulan ini)</label>
+          <input type="number" id="inp-lembur" value="0" min="0" placeholder="Jam lembur total"/>
+        </div>
+        <div class="form-group">
+          <label>S JKS Pekerja (jam)</label>
+          <input type="number" id="inp-jks-pekerja" value="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>S JKS Mitra (jam)</label>
+          <input type="number" id="inp-jks-mitra" value="0" min="0"/>
+        </div>
+      </div>
+      <div class="info-bar">
+        💡 S JKS = jumlah orang × jam kerja/hari × hari kerja. Sistem otomatis menghitung dari tabel di atas jika dikosongkan.
+        <br>Grand Total JKS ditampilkan di dashboard.
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row" style="padding:0 0 16px">
+    <button class="btn btn-primary" onclick="simpanData()">💾 Simpan Data</button>
+    <button class="btn btn-sm" style="background:#607d8b;color:#fff" onclick="resetForm()">🔄 Reset Form</button>
+    <button class="btn btn-sm" style="background:#546e7a;color:#fff" onclick="autoCalcJKS()">⚡ Hitung Otomatis JKS</button>
+  </div>
+</div>
+
+<!-- ========== REKAP PAGE ========== -->
+<div id="page-rekap" class="page">
+  <div class="filter-bar">
+    <div class="form-group">
+      <label>Filter Distrik</label>
+      <select id="f-distrik" onchange="renderRekap()">
+        <option value="">Semua Distrik</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Filter Tahun</label>
+      <select id="f-tahun" onchange="renderRekap()">
+        <option value="">Semua Tahun</option>
+        <option>2025</option>
+        <option selected>2026</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Filter Bulan</label>
+      <select id="f-bulan" onchange="renderRekap()">
+        <option value="">Semua Bulan</option>
+        <option value="1">Januari</option><option value="2">Februari</option>
+        <option value="3">Maret</option><option value="4">April</option>
+        <option value="5">Mei</option><option value="6">Juni</option>
+        <option value="7">Juli</option><option value="8">Agustus</option>
+        <option value="9">September</option><option value="10">Oktober</option>
+        <option value="11">November</option><option value="12">Desember</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+
+  <div class="wrap-table">
+    <table class="rekap-table" id="rekap-table">
+      <thead>
+        <tr>
+          <th>Distrik</th>
+          <th>Tahun</th>
+          <th>Bulan</th>
+          <th>∑ Pekerja</th>
+          <th>∑ Mitra (Pipeline)</th>
+          <th>∑ Mitra (Ops)</th>
+          <th>∑ Mitra (PML)</th>
+          <th>∑ Mitra (HSE)</th>
+          <th>∑ Mitra (Security)</th>
+          <th>∑ Mitra (CS)</th>
+          <th>∑ Mitra (Driver)</th>
+          <th>Total P-M</th>
+          <th>Total Kontraktor</th>
+          <th>Grand Total Orang</th>
+          <th>Jam Lembur</th>
+          <th>JKS Pekerja</th>
+          <th>JKS Mitra</th>
+          <th>JKS Kontraktor</th>
+          <th>Grand Total JKS</th>
+        </tr>
+      </thead>
+      <tbody id="rekap-tbody"></tbody>
+    </table>
+  </div>
+  <div id="rekap-empty" style="text-align:center;padding:40px;color:#888;display:none">
+    Belum ada data tersimpan. Silakan input dari tab "Input Data".
+  </div>
+</div>
+
+<!-- ========== DASHBOARD PAGE ========== -->
+<div id="page-dashboard" class="page">
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi"><div class="kpi-val" id="k-jks">0</div><div class="kpi-lbl">Grand Total JKS (jam)</div></div>
+    <div class="kpi green"><div class="kpi-val" id="k-pekerja">0</div><div class="kpi-lbl">JKS Pekerja</div></div>
+    <div class="kpi amber"><div class="kpi-val" id="k-lembur">0</div><div class="kpi-lbl">Total Jam Lembur</div></div>
+    <div class="kpi red"><div class="kpi-val" id="k-distrik">0</div><div class="kpi-lbl">Distrik Aktif</div></div>
+  </div>
+
+  <div class="dist-bar-wrap">
+    <h3>JKS per Distrik (Grand Total)</h3>
+    <div id="dist-bars"></div>
+  </div>
+
+  <div class="dist-bar-wrap">
+    <h3>JKS per Bulan</h3>
+    <div class="month-grid" id="month-cards"></div>
+  </div>
+
+  <div class="wrap-table">
+    <table class="rekap-table">
+      <thead>
+        <tr>
+          <th>Distrik</th>
+          <th>Bulan Terakhir</th>
+          <th>Total Pekerja (org-hari)</th>
+          <th>Total Kontraktor (org-hari)</th>
+          <th>Lembur (jam)</th>
+          <th>JKS Pekerja</th>
+          <th>JKS Mitra</th>
+          <th>Grand JKS</th>
+        </tr>
+      </thead>
+      <tbody id="dash-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const BULAN_NAMA = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let DB = JSON.parse(localStorage.getItem('jks_db') || '[]');
+
+function save(){localStorage.setItem('jks_db', JSON.stringify(DB));}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  event.target.classList.add('active');
+  if(p==='rekap') renderRekap();
+  if(p==='dashboard') renderDashboard();
+}
+
+function getDays(yr,mo){return new Date(yr,mo,0).getDate();}
+
+function buildDayTable(){
+  const yr=+document.getElementById('sel-tahun').value;
+  const mo=+document.getElementById('sel-bulan').value;
+  const days=getDays(yr,mo);
+  const tbody=document.getElementById('day-tbody');
+  tbody.innerHTML='';
+  for(let d=1;d<=days;d++){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="day-num">${d}</td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_pkj" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_pl" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_ops" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_pml" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_hse" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_sec" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_cs" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_drv" value="0"/></td>
+      <td class="total-col" id="d${d}_pm">0</td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v1" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v2" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v3" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v4" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v5" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v6" value="0"/></td>
+      <td><input class="inline-num" type="number" min="0" id="d${d}_v7" value="0"/></td>
+      <td class="total-col" id="d${d}_vt">0</td>
+      <td class="total-col" id="d${d}_gt"><strong>0</strong></td>`;
+    tbody.appendChild(tr);
+    ['pkj','pl','ops','pml','hse','sec','cs','drv','v1','v2','v3','v4','v5','v6','v7'].forEach(k=>{
+      document.getElementById(`d${d}_${k}`).addEventListener('input',()=>calcRowTotal(d));
+    });
+  }
+  addTotalRows(days);
+}
+
+function calcRowTotal(d){
+  const g=id=>+document.getElementById(`d${d}_${id}`).value||0;
+  const pm=g('pkj')+g('pl')+g('ops')+g('pml')+g('hse')+g('sec')+g('cs')+g('drv');
+  const vt=g('v1')+g('v2')+g('v3')+g('v4')+g('v5')+g('v6')+g('v7');
+  document.getElementById(`d${d}_pm`).textContent=pm;
+  document.getElementById(`d${d}_vt`).textContent=vt;
+  document.getElementById(`d${d}_gt`).innerHTML=`<strong>${pm+vt}</strong>`;
+}
+
+function addTotalRows(days){
+  const tbody=document.getElementById('day-tbody');
+  const fields=['pkj','pl','ops','pml','hse','sec','cs','drv','v1','v2','v3','v4','v5','v6','v7'];
+  
+  const trTot=document.createElement('tr');
+  trTot.className='total-row';
+  let cells=`<td>TOTAL</td>`;
+  fields.slice(0,8).forEach((f,i)=>{cells+=`<td id="tot_${f}">0</td>`;});
+  cells+=`<td id="tot_pm">0</td>`;
+  fields.slice(8).forEach(f=>{cells+=`<td id="tot_${f}">0</td>`;});
+  cells+=`<td id="tot_vt">0</td><td id="tot_gt">0</td>`;
+  trTot.innerHTML=cells;
+  tbody.appendChild(trTot);
+  
+  const trLem=document.createElement('tr');
+  trLem.className='lembur-row';
+  trLem.innerHTML=`<td colspan="19" style="text-align:left;padding:4px 8px;font-weight:700;color:#e65100">
+    Jumlah Jam Kerja Lembur: <input type="number" id="inp-lembur2" value="0" min="0" style="width:80px;padding:2px 4px;border:1px solid #ccc;font-size:11px" oninput="document.getElementById('inp-lembur').value=this.value"/>
+  </td>`;
+  tbody.appendChild(trLem);
+  
+  const trJKS=document.createElement('tr');
+  trJKS.className='jks-row';
+  trJKS.innerHTML=`<td style="text-align:left;padding:4px 8px;font-weight:700;color:#1b5e20">S Jam Kerja Selamat</td>
+    <td id="jks_pkj" colspan="1">0</td>
+    <td id="jks_mitra" colspan="7">0</td>
+    <td id="jks_pm">0</td>
+    <td id="jks_kont" colspan="7">0</td>
+    <td>—</td>
+    <td id="jks_gt" colspan="1" style="font-weight:700;color:#1b5e20">0</td>`;
+  tbody.appendChild(trJKS);
+  
+  document.querySelectorAll('.inline-num').forEach(inp=>{inp.addEventListener('input',updateTotals);});
+  updateTotals();
+}
+
+function updateTotals(){
+  const yr=+document.getElementById('sel-tahun').value;
+  const mo=+document.getElementById('sel-bulan').value;
+  const days=getDays(yr,mo);
+  const fields=['pkj','pl','ops','pml','hse','sec','cs','drv','v1','v2','v3','v4','v5','v6','v7'];
+  const sums={};fields.forEach(f=>sums[f]=0);
+  for(let d=1;d<=days;d++){
+    fields.forEach(f=>{
+      const el=document.getElementById(`d${d}_${f}`);
+      if(el) sums[f]+=(+el.value||0);
+    });
+    calcRowTotal(d);
+  }
+  fields.forEach(f=>{
+    const el=document.getElementById(`tot_${f}`);
+    if(el) el.textContent=sums[f];
+  });
+  const pm=sums['pkj']+sums['pl']+sums['ops']+sums['pml']+sums['hse']+sums['sec']+sums['cs']+sums['drv'];
+  const vt=sums['v1']+sums['v2']+sums['v3']+sums['v4']+sums['v5']+sums['v6']+sums['v7'];
+  const elPm=document.getElementById('tot_pm');if(elPm)elPm.textContent=pm;
+  const elVt=document.getElementById('tot_vt');if(elVt)elVt.textContent=vt;
+  const elGt=document.getElementById('tot_gt');if(elGt)elGt.textContent=pm+vt;
+  autoCalcJKS();
+}
+
+function autoCalcJKS(){
+  const jh=+document.getElementById('inp-jamhari').value||8;
+  const yr=+document.getElementById('sel-tahun').value;
+  const mo=+document.getElementById('sel-bulan').value;
+  const days=getDays(yr,mo);
+  let sumPkj=0,sumMitra=0,sumKont=0;
+  for(let d=1;d<=days;d++){
+    const g=id=>{const el=document.getElementById(`d${d}_${id}`);return el?(+el.value||0):0;};
+    sumPkj+=g('pkj');
+    sumMitra+=g('pl')+g('ops')+g('pml')+g('hse')+g('sec')+g('cs')+g('drv');
+    sumKont+=g('v1')+g('v2')+g('v3')+g('v4')+g('v5')+g('v6')+g('v7');
+  }
+  const jksPkj=sumPkj*jh, jksMitra=sumMitra*jh, jksKont=sumKont*jh;
+  document.getElementById('inp-jks-pekerja').value=jksPkj;
+  document.getElementById('inp-jks-mitra').value=jksMitra;
+  const j1=document.getElementById('jks_pkj');if(j1)j1.textContent=jksPkj;
+  const j2=document.getElementById('jks_mitra');if(j2)j2.textContent=jksMitra;
+  const j3=document.getElementById('jks_pm');if(j3)j3.textContent=jksPkj+jksMitra;
+  const j4=document.getElementById('jks_kont');if(j4)j4.textContent=jksKont;
+  const j5=document.getElementById('jks_gt');if(j5)j5.textContent=jksPkj+jksMitra+jksKont;
+}
+
+function getRowData(d){
+  const g=id=>{const el=document.getElementById(`d${d}_${id}`);return el?(+el.value||0):0;};
+  return{pkj:g('pkj'),pl:g('pl'),ops:g('ops'),pml:g('pml'),hse:g('hse'),sec:g('sec'),cs:g('cs'),drv:g('drv'),v1:g('v1'),v2:g('v2'),v3:g('v3'),v4:g('v4'),v5:g('v5'),v6:g('v6'),v7:g('v7')};
+}
+
+function simpanData(){
+  const distrik=document.getElementById('sel-distrik').value;
+  const tahun=+document.getElementById('sel-tahun').value;
+  const bulan=+document.getElementById('sel-bulan').value;
+  const jamHari=+document.getElementById('inp-jamhari').value||8;
+  const lembur=+document.getElementById('inp-lembur').value||0;
+  const jksPkj=+document.getElementById('inp-jks-pekerja').value||0;
+  const jksMitra=+document.getElementById('inp-jks-mitra').value||0;
+  const yr=tahun,mo=bulan,days=getDays(yr,mo);
+  
+  const harian=[];
+  let totPkj=0,totPl=0,totOps=0,totPml=0,totHse=0,totSec=0,totCs=0,totDrv=0;
+  let totV1=0,totV2=0,totV3=0,totV4=0,totV5=0,totV6=0,totV7=0;
+  
+  for(let d=1;d<=days;d++){
+    const row=getRowData(d);
+    harian.push({day:d,...row});
+    totPkj+=row.pkj;totPl+=row.pl;totOps+=row.ops;totPml+=row.pml;
+    totHse+=row.hse;totSec+=row.sec;totCs+=row.cs;totDrv+=row.drv;
+    totV1+=row.v1;totV2+=row.v2;totV3+=row.v3;totV4+=row.v4;totV5+=row.v5;totV6+=row.v6;totV7+=row.v7;
+  }
+  
+  const totalPM=totPkj+totPl+totOps+totPml+totHse+totSec+totCs+totDrv;
+  const totalKont=totV1+totV2+totV3+totV4+totV5+totV6+totV7;
+  const jksKont=totalKont*jamHari;
+  const grandJKS=jksPkj+jksMitra+jksKont;
+  
+  const existing=DB.findIndex(r=>r.distrik===distrik&&r.tahun===tahun&&r.bulan===bulan);
+  const record={distrik,tahun,bulan,jamHari,lembur,harian,
+    totals:{pkj:totPkj,pl:totPl,ops:totOps,pml:totPml,hse:totHse,sec:totSec,cs:totCs,drv:totDrv,
+      totalPM,totalKont,v1:totV1,v2:totV2,v3:totV3,v4:totV4,v5:totV5,v6:totV6,v7:totV7,
+      grandTotal:totalPM+totalKont},
+    jks:{pekerja:jksPkj,mitra:jksMitra,kontraktor:jksKont,grand:grandJKS}
+  };
+  
+  if(existing>=0) DB[existing]=record;
+  else DB.push(record);
+  save();
+  
+  const sb=document.getElementById('success-bar');
+  sb.style.display='block';
+  sb.textContent=`✅ Data ${distrik} — ${BULAN_NAMA[bulan]} ${tahun} berhasil disimpan! Grand JKS: ${grandJKS.toLocaleString()} jam`;
+  setTimeout(()=>sb.style.display='none',4000);
+  populateFilters();
+}
+
+function resetForm(){
+  document.querySelectorAll('.inline-num').forEach(el=>el.value=0);
+  document.getElementById('inp-lembur').value=0;
+  document.getElementById('inp-jks-pekerja').value=0;
+  document.getElementById('inp-jks-mitra').value=0;
+  updateTotals();
+}
+
+function fillSample(){
+  const yr=+document.getElementById('sel-tahun').value;
+  const mo=+document.getElementById('sel-bulan').value;
+  const days=getDays(yr,mo);
+  const fields=['pkj','pl','ops','pml','hse','sec','cs','drv','v1','v2','v3','v4','v5','v6','v7'];
+  const samples={pkj:[5,5,5,0,0,5,5,5,5,5,0,0,5,5,5,5,5,5,5,5,0,0,5,5,5,5,5,5,5,5,5],
+    pl:[2,2,2,0,0,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,2],
+    ops:[1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1],
+    pml:[2,2,2,0,0,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,0,0,2,2,2,2,2,2,2,2,2],
+    hse:[3,3,3,0,0,3,3,3,3,3,0,0,3,3,3,3,3,3,3,3,0,0,3,3,3,3,3,3,3,3,3],
+    sec:[1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1],
+    cs:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    drv:[1,1,1,0,0,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1],
+    v1:[15,15,15,0,0,15,15,15,15,15,0,0,15,15,15,15,15,15,15,15,0,0,15,15,15,15,15,15,15,15,15],
+    v2:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    v3:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    v4:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    v5:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    v6:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    v7:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
+  for(let d=1;d<=days;d++){
+    fields.forEach(f=>{
+      const el=document.getElementById(`d${d}_${f}`);
+      if(el) el.value=samples[f][d-1]||0;
+    });
+  }
+  document.getElementById('inp-lembur').value=150;
+  updateTotals();
+}
+
+function populateFilters(){
+  const sel=document.getElementById('f-distrik');
+  const dists=[...new Set(DB.map(r=>r.distrik))].sort();
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Semua Distrik</option>';
+  dists.forEach(d=>sel.innerHTML+=`<option value="${d}"${d===cur?' selected':''}>${d}</option>`);
+}
+
+function renderRekap(){
+  const fd=document.getElementById('f-distrik').value;
+  const ft=document.getElementById('f-tahun').value;
+  const fb=document.getElementById('f-bulan').value;
+  let rows=DB.filter(r=>
+    (!fd||r.distrik===fd)&&
+    (!ft||r.tahun===+ft)&&
+    (!fb||r.bulan===+fb)
+  ).sort((a,b)=>a.distrik.localeCompare(b.distrik)||a.tahun-b.tahun||a.bulan-b.bulan);
+  
+  const tbody=document.getElementById('rekap-tbody');
+  const empty=document.getElementById('rekap-empty');
+  
+  if(rows.length===0){tbody.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  
+  let grandPkj=0,grandPM=0,grandKont=0,grandLembur=0,grandJKSP=0,grandJKSM=0,grandJKSK=0,grandJKS=0;
+  
+  tbody.innerHTML=rows.map(r=>{
+    const t=r.totals,j=r.jks;
+    grandPkj+=t.pkj;grandPM+=t.totalPM;grandKont+=t.totalKont;
+    grandLembur+=r.lembur;grandJKSP+=j.pekerja;grandJKSM+=j.mitra;grandJKSK+=j.kontraktor;grandJKS+=j.grand;
+    return `<tr>
+      <td style="text-align:left;font-weight:700">${r.distrik}</td>
+      <td>${r.tahun}</td>
+      <td>${BULAN_NAMA[r.bulan]}</td>
+      <td>${t.pkj.toLocaleString()}</td>
+      <td>${t.pl.toLocaleString()}</td>
+      <td>${t.ops.toLocaleString()}</td>
+      <td>${t.pml.toLocaleString()}</td>
+      <td>${t.hse.toLocaleString()}</td>
+      <td>${t.sec.toLocaleString()}</td>
+      <td>${t.cs.toLocaleString()}</td>
+      <td>${t.drv.toLocaleString()}</td>
+      <td style="font-weight:700">${t.totalPM.toLocaleString()}</td>
+      <td>${t.totalKont.toLocaleString()}</td>
+      <td style="font-weight:700">${t.grandTotal.toLocaleString()}</td>
+      <td style="color:#e65100">${r.lembur.toLocaleString()}</td>
+      <td style="color:#1b5e20;font-weight:700">${j.pekerja.toLocaleString()}</td>
+      <td style="color:#1565C0">${j.mitra.toLocaleString()}</td>
+      <td style="color:#4a148c">${j.kontraktor.toLocaleString()}</td>
+      <td style="font-weight:700;color:#b71c1c">${j.grand.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+  
+  tbody.innerHTML+=`<tr class="grand-row">
+    <td colspan="3" style="text-align:center">GRAND TOTAL</td>
+    <td>${grandPkj.toLocaleString()}</td>
+    <td colspan="7">—</td>
+    <td>${grandPM.toLocaleString()}</td>
+    <td>${grandKont.toLocaleString()}</td>
+    <td>${(grandPM+grandKont).toLocaleString()}</td>
+    <td>${grandLembur.toLocaleString()}</td>
+    <td>${grandJKSP.toLocaleString()}</td>
+    <td>${grandJKSM.toLocaleString()}</td>
+    <td>${grandJKSK.toLocaleString()}</td>
+    <td>${grandJKS.toLocaleString()}</td>
+  </tr>`;
+}
+
+function renderDashboard(){
+  const totalJKS=DB.reduce((s,r)=>s+r.jks.grand,0);
+  const totalPkjJKS=DB.reduce((s,r)=>s+r.jks.pekerja,0);
+  const totalLembur=DB.reduce((s,r)=>s+r.lembur,0);
+  const distrikAktif=new Set(DB.map(r=>r.distrik)).size;
+  
+  document.getElementById('k-jks').textContent=totalJKS.toLocaleString();
+  document.getElementById('k-pekerja').textContent=totalPkjJKS.toLocaleString();
+  document.getElementById('k-lembur').textContent=totalLembur.toLocaleString();
+  document.getElementById('k-distrik').textContent=distrikAktif;
+  
+  const distMap={};
+  DB.forEach(r=>{
+    if(!distMap[r.distrik])distMap[r.distrik]={jks:0,lembur:0,lastBulan:0,lastTahun:0,pm:0,kont:0,jksPkj:0,jksMitra:0};
+    distMap[r.distrik].jks+=r.jks.grand;
+    distMap[r.distrik].lembur+=r.lembur;
+    distMap[r.distrik].pm+=r.totals.totalPM;
+    distMap[r.distrik].kont+=r.totals.totalKont;
+    distMap[r.distrik].jksPkj+=r.jks.pekerja;
+    distMap[r.distrik].jksMitra+=r.jks.mitra;
+    if(r.bulan>distMap[r.distrik].lastBulan){distMap[r.distrik].lastBulan=r.bulan;distMap[r.distrik].lastTahun=r.tahun;}
+  });
+  
+  const sorted=Object.entries(distMap).sort((a,b)=>b[1].jks-a[1].jks);
+  const maxJKS=sorted[0]?sorted[0][1].jks:1;
+  
+  document.getElementById('dist-bars').innerHTML=sorted.map(([d,v])=>`
+    <div class="bar-row">
+      <div class="bar-label">${d}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v.jks/maxJKS*100)}%"></div></div>
+      <div class="bar-val">${v.jks.toLocaleString()}</div>
+    </div>`).join('');
+  
+  const bulanMap={};
+  DB.forEach(r=>{
+    const k=`${r.tahun}-${String(r.bulan).padStart(2,'0')}`;
+    if(!bulanMap[k])bulanMap[k]={nama:BULAN_NAMA[r.bulan],tahun:r.tahun,jks:0};
+    bulanMap[k].jks+=r.jks.grand;
+  });
+  document.getElementById('month-cards').innerHTML=Object.entries(bulanMap).sort().map(([k,v])=>`
+    <div class="month-card">
+      <h4>${v.nama} ${v.tahun}</h4>
+      <div class="val">${v.jks.toLocaleString()}</div>
+      <div class="sub">jam kerja selamat</div>
+    </div>`).join('');
+  
+  document.getElementById('dash-tbody').innerHTML=sorted.map(([d,v])=>`
+    <tr>
+      <td style="text-align:left;font-weight:700">${d}</td>
+      <td>${BULAN_NAMA[v.lastBulan]} ${v.lastTahun}</td>
+      <td>${v.pm.toLocaleString()}</td>
+      <td>${v.kont.toLocaleString()}</td>
+      <td style="color:#e65100">${v.lembur.toLocaleString()}</td>
+      <td style="color:#1b5e20">${v.jksPkj.toLocaleString()}</td>
+      <td style="color:#1565C0">${v.jksMitra.toLocaleString()}</td>
+      <td style="font-weight:700;color:#b71c1c">${v.jks.toLocaleString()}</td>
+    </tr>`).join('');
+}
+
+function exportCSV(){
+  if(!DB.length){alert('Tidak ada data untuk diekspor.');return;}
+  const hdr=['Distrik','Tahun','Bulan','Pekerja','Mitra-Pipeline','Mitra-Ops','Mitra-PML','Mitra-HSE','Mitra-Security','Mitra-CS','Mitra-Driver','Total P-M','Total Kontraktor','Grand Total Orang','Jam Lembur','JKS Pekerja','JKS Mitra','JKS Kontraktor','Grand JKS'];
+  const rows=DB.map(r=>[r.distrik,r.tahun,BULAN_NAMA[r.bulan],r.totals.pkj,r.totals.pl,r.totals.ops,r.totals.pml,r.totals.hse,r.totals.sec,r.totals.cs,r.totals.drv,r.totals.totalPM,r.totals.totalKont,r.totals.grandTotal,r.lembur,r.jks.pekerja,r.jks.mitra,r.jks.kontraktor,r.jks.grand]);
+  const csv=[hdr,...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='JKS_ONSA_Rekap.csv';a.click();
+}
+
+document.getElementById('sel-tahun').addEventListener('change',buildDayTable);
+document.getElementById('sel-bulan').addEventListener('change',buildDayTable);
+buildDayTable();
+populateFilters();
+</script>
+</body>
+</html>
